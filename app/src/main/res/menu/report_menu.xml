@@ -1,16 +1,17 @@
-<?xml version="1.0" encoding="utf-8"?>
+<?xml version="1.0" encoding="utf-8"?><!--
+  报表页菜单：所有功能项全部收进溢出菜单（三个点），
+  工具栏只留一个圆形玻璃按钮。
+-->
 <menu xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto">
     <item
         android:id="@+id/action_import"
-        android:icon="@drawable/ic_action_import"
         android:title="@string/report_import"
-        app:showAsAction="always" />
+        app:showAsAction="never" />
     <item
         android:id="@+id/action_export"
-        android:icon="@drawable/ic_action_export"
         android:title="@string/report_export"
-        app:showAsAction="always" />
+        app:showAsAction="never" />
     <item
         android:id="@+id/action_export_csv"
         android:title="@string/export_csv"
@@ -29,7 +30,6 @@
         app:showAsAction="never" />
     <item
         android:id="@+id/action_reset"
-        android:icon="@drawable/ic_action_reset"
-        android:title="@string/reset_confirm"
-        app:showAsAction="always" />
+        android:title="@string/reset_title"
+        app:showAsAction="never" />
 </menu>

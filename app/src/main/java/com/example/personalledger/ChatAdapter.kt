@@ -37,6 +37,14 @@ class ChatAdapter(
         val binding = ItemChatMessageBinding.inflate(
             LayoutInflater.from(parent.context), parent, false
         )
+        // 待确认卡片是内容面玻璃：只求一层薄雾，不参与窗口截屏。
+        // 助手气泡不在这里处理：它是非对称圆角，且背景 drawable 已自带玻璃薄膜与边框，
+        // 换成对称圆角的运行时玻璃会破坏「左下角收口」的气泡指向。
+        LiquidGlass.attachSurface(
+            view = binding.cardDraftContent,
+            cornerRadiusDp = 22f,
+            intensity = LiquidGlass.Intensity.Regular
+        )
         return ChatViewHolder(binding, onConfirm, onDiscard)
     }
 

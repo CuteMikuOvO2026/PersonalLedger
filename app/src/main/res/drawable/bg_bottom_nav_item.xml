@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?><!--
+  底部导航项背景：只有选中项显示浅色胶囊，其余项保持透明。
+  胶囊是实体面（不参与模糊），因此图标与文字始终清晰；
+  外层的底栏玻璃只负责整体材质。
+-->
+<selector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:enterFadeDuration="160"
+    android:exitFadeDuration="160">
+    <item
+        android:drawable="@drawable/bg_bottom_nav_selected"
+        android:state_selected="true" />
+    <item android:drawable="@android:color/transparent" />
+</selector>

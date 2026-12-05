@@ -92,9 +92,6 @@ interface LedgerEntryDao {
     @Query("DELETE FROM ledger_entries")
     suspend fun deleteAll()
 
-    @Query("SELECT COUNT(*) FROM ledger_entries WHERE amountCents = :amountCents AND isExpense = :isExpense AND timeMillis > :sinceMillis")
-    suspend fun countRecent(amountCents: Long, isExpense: Boolean, sinceMillis: Long): Int
-
     /** 在单个事务内清空并重写全部条目，避免还原备份时中途失败导致数据丢失。 */
     @Transaction
     suspend fun replaceAll(entries: List<LedgerEntryEntity>) {

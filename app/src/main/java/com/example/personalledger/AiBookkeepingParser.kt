@@ -39,21 +39,20 @@ data class AiReply(
 /**
  * DeepSeek 返回内容的解析与校验 —— **纯函数**，不依赖任何 Android 类型（连 `R` 都不碰）。
  *
- * 与 [NotificationPaymentParser] 同样的取舍，理由也一样：这段代码直接决定「AI 记成什么」，
- * 金额算错、方向判反、分类不存在都会静默写进账本；而且它面对的是一个**会编造内容**的模型，
- * 比解析通知文本更需要可独立审阅。不碰 `R` 意味着可以在 JVM 上用一段真实模型输出直接复现。
+ * 这段代码直接决定「AI 记成什么」：金额算错、方向判反、分类不存在都会静默写进账本；
+ * 而且它面对的是一个**会编造内容**的模型，比解析通知文本更需要可独立审阅。
+ * 不碰 `R` 意味着可以在 JVM 上用一段真实模型输出直接复现。
  *
- * 分类只返回**名称**，图标由调用方走 [CategoryColors.iconResFor] 解析，
- * 与列表渲染、通知自动记账走同一条路径。
+ * 分类只返回**名称**，图标由调用方走 [CategoryColors.iconResFor] 解析，与列表渲染同一条路径。
  *
  * 校验策略是「宁可少记，不可错记」：任何一项不满足就**丢掉那一笔**而不是猜一个值补齐。
  */
 object AiBookkeepingParser {
 
-    /** 未命中任何规则 / 分类名不在清单内时的兜底分类。与 [NotificationPaymentParser] 一致。 */
+    /** 未命中任何规则 / 分类名不在清单内时的兜底分类。 */
     const val DEFAULT_CATEGORY = DefaultCategories.FALLBACK
 
-    /** 备注截断长度，与 [NotificationPaymentParser] 保持一致。 */
+    /** 备注截断长度。 */
     private const val NOTE_MAX_LENGTH = 60
 
     private const val MIN_AMOUNT_CENTS = 1L
@@ -274,8 +273,8 @@ object AiBookkeepingParser {
 
         return ParsedEntry(
             amountCents = cents,
-            // 模型没给方向时按支出处理：与 NotificationPaymentParser.detectDirection 同一取舍
-            // （平票按支出，误判成支出的代价更小），且用户能在确认卡片上当场改。
+            // 模型没给方向时按支出处理（误判成支出的代价更小），
+            // 且用户能在确认卡片上当场改。
             isExpense = raw.isExpense ?: true,
             categoryName = normalizeCategory(raw.category, allowedCategories),
             timeMillis = parseDateTime(raw.dateTime, nowMillis),

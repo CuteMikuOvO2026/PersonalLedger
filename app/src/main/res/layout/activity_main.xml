@@ -1,14 +1,30 @@
-<?xml version="1.0" encoding="utf-8"?>
+<?xml version="1.0" encoding="utf-8"?><!--
+  应用外壳：环境光背景 + 玻璃标题栏 + 悬浮玻璃底部导航。
+
+  全应用统一玻璃材质，按「背后是什么」分成两类：
+  - chrome 玻璃（标题栏 / 底栏）：压在滚动内容之上，用较实的半透明底，
+    保证标题与图标在任意背景上都清晰；
+  - 内容面玻璃（各页卡片 / 胶囊 / 输入坞）：背后只有环境光渐变，用更薄的半透明底。
+
+  透明度恒定，不随滚动变化。这里两处都使用透明背景，真正的材质由运行时绘制：
+  - 标题栏透明，玻璃层画在 toolbar 自身；
+  - 底栏透明，并通过 16dp 外边距悬浮在页面之上。
+
+  导航项是普通的垂直 LinearLayout（图标在上、文字在下），选中态由
+  bg_bottom_nav_item 的浅色胶囊背景绘制，不依赖 BottomNavigationView 的
+  itemActiveIndicator（后者只能包住图标，无法覆盖图标 + 文字）。
+-->
 <androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/main"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="?android:attr/colorBackground"
+    android:background="@drawable/bg_ambient"
     android:fitsSystemWindows="true"
     tools:context=".MainActivity">
 
+    <!-- 标题栏：透明，不做玻璃。右上角使用系统默认的三点菜单按钮。 -->
     <androidx.appcompat.widget.Toolbar
         android:id="@+id/toolbar"
         android:layout_width="match_parent"
@@ -18,22 +34,105 @@
         android:paddingHorizontal="4dp"
         app:layout_constraintTop_toTopOf="parent" />
 
+    <!-- 页面内容一直延伸到窗口底部，从悬浮底栏背后滚过，
+         底栏的半透明底才能透出真实内容，而不是只透出一层环境光背景。
+         各页滚动内容自己保留 100dp 左右的底部留白，最后一项仍能滚到底栏上方。
+
+         内容区从标题栏**底部**开始，保证标题始终清晰可读。 -->
     <FrameLayout
         android:id="@+id/fragment_container"
         android:layout_width="match_parent"
         android:layout_height="0dp"
-        app:layout_constraintBottom_toTopOf="@id/bottom_nav_view"
-        app:layout_constraintTop_toBottomOf="@id/toolbar" />
-
-    <com.google.android.material.bottomnavigation.BottomNavigationView
-        android:id="@+id/bottom_nav_view"
-        style="@style/Widget.PersonalLedger.BottomNavigation"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:background="?attr/colorSurfaceContainer"
-        android:paddingTop="8dp"
-        android:paddingBottom="10dp"
         app:layout_constraintBottom_toBottomOf="parent"
-        app:menu="@menu/bottom_nav_menu" />
+        app:layout_constraintTop_toBottomOf="@id/toolbar" />
+    <LinearLayout
+        android:id="@+id/bottom_nav_view"
+        android:layout_width="0dp"
+        android:layout_height="@dimen/bottom_nav_height"
+        android:layout_marginHorizontal="16dp"
+        android:layout_marginBottom="@dimen/bottom_nav_margin_bottom"
+        android:background="@android:color/transparent"
+        android:clickable="true"
+        android:orientation="horizontal"
+        android:padding="6dp"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent">
+
+        <LinearLayout
+            android:id="@+id/nav_item_home"
+            style="@style/Widget.PersonalLedger.BottomNavItem"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:contentDescription="@string/nav_ledger">
+
+            <ImageView
+                android:id="@+id/nav_icon_home"
+                android:layout_width="24dp"
+                android:layout_height="24dp"
+                android:contentDescription="@null"
+                android:duplicateParentState="true"
+                android:src="@drawable/ic_nav_ledger"
+                app:tint="@color/bottom_nav_item_tint" />
+
+            <TextView
+                android:id="@+id/nav_label_home"
+                style="@style/Widget.PersonalLedger.BottomNavLabel"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/nav_ledger" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/nav_item_report"
+            style="@style/Widget.PersonalLedger.BottomNavItem"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:contentDescription="@string/nav_report">
+
+            <ImageView
+                android:id="@+id/nav_icon_report"
+                android:layout_width="24dp"
+                android:layout_height="24dp"
+                android:contentDescription="@null"
+                android:duplicateParentState="true"
+                android:src="@drawable/ic_nav_report"
+                app:tint="@color/bottom_nav_item_tint" />
+
+            <TextView
+                android:id="@+id/nav_label_report"
+                style="@style/Widget.PersonalLedger.BottomNavLabel"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/nav_report" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/nav_item_assistant"
+            style="@style/Widget.PersonalLedger.BottomNavItem"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:contentDescription="@string/nav_assistant">
+
+            <ImageView
+                android:id="@+id/nav_icon_assistant"
+                android:layout_width="24dp"
+                android:layout_height="24dp"
+                android:contentDescription="@null"
+                android:duplicateParentState="true"
+                android:src="@drawable/ic_nav_assistant"
+                app:tint="@color/bottom_nav_item_tint" />
+
+            <TextView
+                android:id="@+id/nav_label_assistant"
+                style="@style/Widget.PersonalLedger.BottomNavLabel"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/nav_assistant" />
+        </LinearLayout>
+    </LinearLayout>
 
 </androidx.constraintlayout.widget.ConstraintLayout>

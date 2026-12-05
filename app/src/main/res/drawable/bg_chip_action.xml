@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?><!--
+  首页「筛选 / 金额 / 日期」等轻量动作胶囊：薄玻璃 + 细边，保留系统 ripple 作为按压反馈。
+
+  胶囊尺寸小，如果沿用卡片那种浓度的磨砂与折射，会显得像一块塑料贴片；
+  因此这里只给一层很薄的白色薄膜，真正的质感由 LiquidGlass 的 Thin 档负责。
+-->
+<ripple xmlns:android="http://schemas.android.com/apk/res/android"
+    android:color="?attr/colorControlHighlight">
+    <item>
+        <shape android:shape="rectangle">
+            <corners android:radius="999dp" />
+            <solid android:color="#1AFFFFFF" />
+            <stroke
+                android:width="1dp"
+                android:color="@color/glass_border" />
+        </shape>
+    </item>
+</ripple>

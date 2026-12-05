@@ -133,10 +133,6 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     val budgetCategories: LiveData<List<String>> =
         expenseCategories.map { categories -> categories.map { it.name } }
 
-    // ---------- 自动记账开关 ----------
-
-    val autoBookkeepingEnabled: LiveData<Boolean> = repository.autoBookkeepingEnabled.asLiveData()
-
     /**
      * 当前主题模式，供「外观」弹窗回显。
      *
@@ -165,10 +161,6 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         themeModeState.value = normalized
         // 3) 最后切换夜间模式：AppCompat 会自动重建当前 Activity，界面立即生效
         AppCompatDelegate.setDefaultNightMode(ThemeSettings.toNightMode(normalized))
-    }
-
-    fun setAutoBookkeepingEnabled(enabled: Boolean) {
-        viewModelScope.launch { repository.setAutoBookkeepingEnabled(enabled) }
     }
 
     // ---------- 首页统计（数据库聚合，避免把整表读进内存） ----------
@@ -348,6 +340,9 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     fun currentFilter(): LedgerFilter = filterState.value.filter
     fun currentAmountRange(): Pair<Double?, Double?> = filterState.value.minAmount to filterState.value.maxAmount
     fun currentDateRange(): Pair<Long?, Long?> = filterState.value.dateFrom to filterState.value.dateTo
+
+    /** 当前搜索关键词，供搜索弹窗回显。 */
+    fun currentSearchQuery(): String = filterState.value.search
 
     fun currentPage(): Int = filterState.value.page
 

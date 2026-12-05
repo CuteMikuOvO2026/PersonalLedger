@@ -33,18 +33,28 @@
         <item name="colorSurfaceContainerLow">@color/surface_container_low</item>
         <item name="colorSurfaceContainer">@color/surface_container</item>
         <item name="colorSurfaceContainerHigh">@color/surface_container_high</item>
-        <item name="android:windowBackground">@color/md_theme_background</item>
+        <item name="android:windowBackground">@drawable/bg_ambient</item>
         <item name="android:statusBarColor">@android:color/transparent</item>
-        <item name="android:navigationBarColor">@color/surface_container</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
         <item name="android:windowLightStatusBar">true</item>
-        <item name="android:windowLightNavigationBar">true</item>
+        <!--
+            API 27 才有这个属性；低版本会直接忽略（未知属性不会崩）。
+            运行时的深/浅色栏图标由 MainActivity 里的 enableEdgeToEdge() 按主题自适应，
+            它在 API 26 及以下会用半透明遮罩保证可读性。
+        -->
+        <item name="android:windowLightNavigationBar" tools:targetApi="27">true</item>
         <item name="android:fontFamily">@font/app_ui_font</item>
         <item name="fontFamily">@font/app_ui_font</item>
-        <item name="toolbarStyle">@style/Widget.Material3.Toolbar</item>
-        <item name="bottomNavigationStyle">@style/Widget.PersonalLedger.BottomNavigation</item>
+        <item name="toolbarStyle">@style/Widget.PersonalLedger.Toolbar</item>
         <item name="extendedFloatingActionButtonStyle">@style/Widget.PersonalLedger.Fab</item>
         <item name="tabStyle">@style/Widget.PersonalLedger.TabLayout</item>
         <item name="textInputOutlinedStyle">@style/Widget.PersonalLedger.OutlinedInput</item>
+        <item name="popupMenuStyle">@style/Widget.PersonalLedger.PopupMenu</item>
+        <item name="actionOverflowMenuStyle">@style/Widget.PersonalLedger.PopupMenu.Overflow</item>
+        <item name="dropDownListViewStyle">@style/Widget.PersonalLedger.DropDownList</item>
+        <item name="alertDialogTheme">@style/ThemeOverlay.PersonalLedger.Dialog.Alert</item>
+        <item name="materialAlertDialogTheme">@style/ThemeOverlay.PersonalLedger.Dialog.Alert</item>
+        <item name="bottomSheetDialogTheme">@style/ThemeOverlay.PersonalLedger.BottomSheetDialog</item>
     </style>
 
     <style name="Theme.PersonalLedger" parent="Base.Theme.PersonalLedger" />

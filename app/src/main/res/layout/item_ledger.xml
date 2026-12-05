@@ -1,4 +1,11 @@
-<?xml version="1.0" encoding="utf-8"?>
+<?xml version="1.0" encoding="utf-8"?><!--
+  账本列表行。
+
+  **这一行刻意不做液态玻璃**：它是左滑删除的容器，红色删除按钮（action_container）
+  常驻在卡片背后、平时被卡片盖住。卡片一旦半透明，按钮就会从金额后面透出来 ——
+  实测非常明显。因此卡片保持不透明实体面（card_surface），只借用玻璃的圆角与
+  1dp 细边来维持同一套视觉语言。
+-->
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
@@ -34,15 +41,15 @@
 
     <com.google.android.material.card.MaterialCardView
         android:id="@+id/foreground_card"
-        style="@style/Widget.Material3.CardView.Elevated"
+        style="@style/Widget.PersonalLedger.QuietCard"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        app:cardBackgroundColor="?attr/colorSurfaceContainer"
-        app:cardCornerRadius="20dp"
-        app:cardElevation="2dp"
-        app:strokeWidth="0dp">
+        app:cardBackgroundColor="@color/card_surface"
+        app:strokeColor="@color/card_stroke"
+        app:strokeWidth="1dp">
 
         <LinearLayout
+            android:id="@+id/card_content"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:gravity="center_vertical"

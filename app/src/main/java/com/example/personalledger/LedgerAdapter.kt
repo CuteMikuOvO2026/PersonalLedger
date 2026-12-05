@@ -9,6 +9,7 @@ import androidx.recyclerview.widget.RecyclerView
 import com.example.personalledger.databinding.ItemLedgerBinding
 import kotlin.math.abs
 
+/** 账本列表行。每行卡片是内容面玻璃，见 [onCreateViewHolder]。 */
 class LedgerAdapter(
     private val onEditClick: (LedgerItem) -> Unit,
     private val onDeleteClick: (LedgerItem) -> Unit
@@ -48,6 +49,9 @@ class LedgerAdapter(
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): LedgerViewHolder {
         val binding = ItemLedgerBinding.inflate(LayoutInflater.from(parent.context), parent, false)
+        // 账本行**不做玻璃**：它是左滑删除的容器，删除按钮常驻在卡片背后，
+        // 卡片一旦半透明，红色按钮就会从金额后面透出来。
+        // 实体卡片 + 1dp 细边（见 item_ledger.xml）已足够维持同一套视觉语言。
         return LedgerViewHolder(
             binding,
             onEditClick,

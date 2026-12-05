@@ -51,4 +51,59 @@
     <color name="warning_container">#4A3320</color>
 
     <color name="progress_background">#243440</color>
+
+    <!-- ================= 液态玻璃令牌（深色） =================
+         与浅色同一套结构，只调整浓度：深色下玻璃靠「白色低透明色层」提亮，
+         因此 tint / border / highlight 的 alpha 都要比浅色更低，否则整块面板会发灰发白。
+         透明度恒定，静止与滑动一致（不做窗口截屏模糊）。 -->
+
+    <!-- 降级实体面 -->
+    <color name="glass_flat">#FF1A242D</color>
+    <color name="glass_flat_stroke">#4D9FB6C8</color>
+
+    <!-- chrome 玻璃（深色）：约 76% 不透明。深色下比浅色更实，
+         否则后方浅色内容会把图标与文字冲淡。 -->
+    <color name="glass_chrome_fill">#C21A242D</color>
+
+    <!-- 独立窗口玻璃（深色）：最实的一档，保证正文对比度。 -->
+    <color name="glass_window_fill">#F21B252E</color>
+
+    <!-- 内容面玻璃（深色）：用主面色而非纯白，避免整块面板发灰。 -->
+    <color name="glass_surface_fill">#E61B252E</color>
+
+    <!-- 右上角圆形菜单按钮：液态玻璃（参考 ChatGPT / Gemini / Grok）。
+         深色下靠「白色低透明层」提亮，因此各层 alpha 都比浅色更低。 -->
+    <!-- 玻璃底：半透明深灰，干净通透 -->
+    <color name="glass_circle_fill">#99181A1C</color>
+    <!-- 高光弧 / 细描边：柔和的白色点缀 -->
+    <color name="glass_circle_rim">#2EFFFFFF</color>
+    <color name="glass_circle_glow">#33FFFFFF</color>
+    <color name="glass_circle_stroke">#29FFFFFF</color>
+    <!-- 三个点：白色 -->
+    <color name="glass_dot_color">#FFFFFFFF</color>
+
+    <!-- 首页金额卡（深色）：比普通内容面略亮一档并带一点主色倾向。 -->
+    <color name="glass_hero_fill">#F2162A3A</color>
+
+    <!-- 账本列表行：实体卡片（深色）。理由见 values/colors.xml 同名令牌。 -->
+    <color name="card_surface">#1B252E</color>
+    <color name="card_stroke">#4D95B0C4</color>
+
+    <!-- 玻璃的色层 / 边框 / 高光 -->
+    <color name="glass_tint">#1FFFFFFF</color>
+    <color name="glass_tint_pressed">#33FFFFFF</color>
+    <color name="glass_tint_hover">#29FFFFFF</color>
+    <color name="glass_border">#33FFFFFF</color>
+    <color name="glass_highlight">#66FFFFFF</color>
+
+    <color name="ambient_glow_blue">#262E9BE0</color>
+    <color name="ambient_glow_teal">#1F3FA8A0</color>
+    <color name="ambient_glow_gold">#14D9A15C</color>
+    <color name="ambient_glow_white">#0FFFFFFF</color>
+    <color name="sheet_handle">#669BAAB8</color>
+
+    <!-- 底部导航：深色下选中项为略亮的实体胶囊，未选中为浅灰。 -->
+    <color name="bottom_nav_inactive">#B9C6D0</color>
+    <color name="nav_selected_pill">#2B3945</color>
+    <color name="nav_selected_pill_stroke">#26FFFFFF</color>
 </resources>

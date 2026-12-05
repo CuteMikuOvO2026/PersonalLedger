@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 悬浮底栏本身的高度与下边距。 -->
+    <dimen name="bottom_nav_height">68dp</dimen>
+    <dimen name="bottom_nav_margin_bottom">12dp</dimen>
+
+    <!-- 选中项的圆形指示器直径。
+         取值依据：底栏 68dp 减去上下各 6dp 内边距 = 56dp 可用高度，
+         圆形取 52dp 后四周各留 2dp 呼吸位。
+         内容（24dp 图标 + 3dp 间距 + 约 14dp 文字）合计约 41dp，居中后
+         上下各有约 4.5dp 余量；文字所在高度处的弦宽约 44dp，容得下两字标签。
+         改这个值时要同时确认这两点，否则文字会被圆边裁掉。 -->
+    <dimen name="bottom_nav_indicator_size">52dp</dimen>
+
+    <!-- 底栏在窗口内容区底部占用的总高度：68dp + 12dp。
+         页面滚动内容、首页 FAB、助手输入坞都按这个净空避让。 -->
+    <dimen name="bottom_nav_clearance">80dp</dimen>
+
+    <!-- 首页 FAB 停在底栏上方时使用的下边距：80dp 净空 + 16dp 呼吸。 -->
+    <dimen name="bottom_nav_floating_gap">96dp</dimen>
+
+    <!-- 标题栏操作按钮的圆形玻璃直径。
+
+         标题栏高度为 ?attr/actionBarSize（通常 56dp），圆形取 40dp 后
+         上下各留 8dp 呼吸位，也与 Material 建议的 40dp 触摸目标下限一致。
+         只有溢出菜单（三个点）使用这个圆形；搜索已收进菜单，不再占位。 -->
+    <dimen name="toolbar_action_circle_size">40dp</dimen>
+</resources>

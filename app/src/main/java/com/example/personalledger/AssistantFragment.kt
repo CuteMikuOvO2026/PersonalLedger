@@ -73,11 +73,26 @@ class AssistantFragment : Fragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
+        applyGlass()
         setupMenu()
         setupList()
         setupInput()
         observe()
         applyInsets()
+    }
+
+    /**
+     * 输入坞是 chrome 玻璃：它压在聊天列表之上，背后随时有气泡滚过，
+     * 因此用 Bold 档的较实半透明底，保证输入框与按钮在任意背景下都清晰。
+     * 透明度恒定，不随滚动变化。
+     */
+    private fun applyGlass() {
+        LiquidGlass.attach(
+            view = binding.layoutInput,
+            cornerRadiusDp = 28f,
+            elevationDp = 6f,
+            intensity = LiquidGlass.Intensity.Bold
+        )
     }
 
     private fun setupMenu() {
@@ -526,26 +541,27 @@ class AssistantFragment : Fragment() {
     }
 
     /**
-     * 让输入条随键盘上移。
+     * 让输入条随键盘上移，并在键盘收起时停在悬浮底栏上方。
      *
-     * 这里**刻意不照抄** [AddEntryBottomSheetDialogFragment] 那种「直接把 `imeInsets.bottom`
-     * 当内边距」的写法 —— 对本页它是错的：本页的 Fragment 容器底边并不在屏幕底部，它下面还
-     * 压着底部导航栏。直接减掉一个完整键盘高度，输入框会悬在键盘上方约一个导航栏的高度。
+     * Fragment 容器现在一直延伸到窗口内容区底部，底栏悬浮在内容之上；
+     * 因此本视图底边到窗口底边只剩系统导航栏的高度。输入条需要同时避开
+     * 键盘和底栏的 80dp 净空，所以取两者中更大的内边距：
+     * - 键盘弹出：`imeBottom - distanceBelow`，输入条落在键盘上方；
+     * - 键盘收起：`bottom_nav_clearance`，输入条落在底栏上方。
      *
-     * 因此这里量的是现实：本视图底边距窗口底边还剩多少，只补上键盘超出这部分的高度。
      * 用测量而不是从 inset 里推算，是因为 activity 根布局带 `fitsSystemWindows="true"`，
      * 系统栏 inset 很可能已在那一层被消费掉，在 Fragment 里再读会得到 0。
-     *
-     * ⚠️ 这段行为需要在真机/模拟器上目视确认（见验收清单）。
      */
     private fun applyInsets() {
+        val navClearance = resources.getDimensionPixelSize(R.dimen.bottom_nav_clearance)
         ViewCompat.setOnApplyWindowInsetsListener(binding.root) { view, insets ->
             val imeBottom = insets.getInsets(WindowInsetsCompat.Type.ime()).bottom
             val location = IntArray(2)
             view.getLocationOnScreen(location)
-            // 本视图底边到窗口底边的距离：底部导航栏 + 系统导航栏
+            // 本视图底边到窗口底边的距离（现在只剩系统导航栏）。
             val distanceBelow = view.rootView.height - (location[1] + view.height)
-            view.updatePadding(bottom = (imeBottom - distanceBelow).coerceAtLeast(0))
+            val keyboardClearance = (imeBottom - distanceBelow).coerceAtLeast(0)
+            view.updatePadding(bottom = maxOf(keyboardClearance, navClearance))
             insets
         }
     }

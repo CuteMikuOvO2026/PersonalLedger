@@ -4,7 +4,7 @@
     android:id="@+id/coordinator_layout"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="?android:attr/colorBackground">
+    android:background="@android:color/transparent">
 
     <androidx.core.widget.NestedScrollView
         android:id="@+id/nested_scroll_view"
@@ -20,17 +20,16 @@
             android:paddingTop="8dp"
             android:paddingBottom="100dp">
 
+            <!-- Hero 金额卡：内容面玻璃。卡片自身透明（QuietCard.Hero），
+                 玻璃层由 HomeFragment 运行时挂到 bg_stats_card 所在的内层容器上。 -->
             <com.google.android.material.card.MaterialCardView
-                style="@style/Widget.Material3.CardView.Elevated"
+                style="@style/Widget.PersonalLedger.QuietCard.Hero"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginHorizontal="16dp"
-                app:cardBackgroundColor="?attr/colorSurfaceContainer"
-                app:cardCornerRadius="26dp"
-                app:cardElevation="4dp"
-                app:strokeWidth="0dp">
+                android:layout_marginHorizontal="16dp">
 
                 <LinearLayout
+                    android:id="@+id/layout_hero"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:background="@drawable/bg_stats_card"
@@ -234,17 +233,14 @@
                  用主题容器色（而不是固定渐变）以便跟随动态取色。 -->
             <com.google.android.material.card.MaterialCardView
                 android:id="@+id/card_insight"
-                style="@style/Widget.Material3.CardView.Elevated"
+                style="@style/Widget.PersonalLedger.QuietCard"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginHorizontal="16dp"
-                android:layout_marginTop="12dp"
-                app:cardBackgroundColor="?attr/colorSurfaceContainer"
-                app:cardCornerRadius="20dp"
-                app:cardElevation="2dp"
-                app:strokeWidth="0dp">
+                android:layout_marginTop="12dp">
 
                 <LinearLayout
+                    android:id="@+id/layout_insight"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:orientation="horizontal"
@@ -347,15 +343,17 @@
                     android:textSize="18sp"
                     android:textStyle="bold" />
 
+                <!-- 三个筛选胶囊是 Thin 档玻璃：尺寸小，只给一层薄雾。
+                     背景 drawable 只留极淡白膜，玻璃层由 HomeFragment 运行时挂上。 -->
                 <TextView
                     android:id="@+id/text_view_all"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:background="?attr/selectableItemBackgroundBorderless"
+                    android:background="@drawable/bg_chip_action"
                     android:clickable="true"
                     android:focusable="true"
-                    android:paddingHorizontal="8dp"
-                    android:paddingVertical="4dp"
+                    android:paddingHorizontal="12dp"
+                    android:paddingVertical="6dp"
                     android:text="@string/filter"
                     android:textColor="?attr/colorSecondary"
                     android:textSize="13sp" />
@@ -364,11 +362,12 @@
                     android:id="@+id/text_amount_filter"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:background="?attr/selectableItemBackgroundBorderless"
+                    android:layout_marginStart="6dp"
+                    android:background="@drawable/bg_chip_action"
                     android:clickable="true"
                     android:focusable="true"
-                    android:paddingHorizontal="8dp"
-                    android:paddingVertical="4dp"
+                    android:paddingHorizontal="12dp"
+                    android:paddingVertical="6dp"
                     android:text="@string/amount_filter"
                     android:textColor="?attr/colorTertiary"
                     android:textSize="13sp" />
@@ -377,11 +376,12 @@
                     android:id="@+id/text_date_filter"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:background="?attr/selectableItemBackgroundBorderless"
+                    android:layout_marginStart="6dp"
+                    android:background="@drawable/bg_chip_action"
                     android:clickable="true"
                     android:focusable="true"
-                    android:paddingHorizontal="8dp"
-                    android:paddingVertical="4dp"
+                    android:paddingHorizontal="12dp"
+                    android:paddingVertical="6dp"
                     android:text="@string/date_filter"
                     android:textColor="?attr/colorOnSurfaceVariant"
                     android:textSize="13sp" />
@@ -402,8 +402,11 @@
                 android:layout_marginHorizontal="16dp"
                 android:layout_marginTop="4dp"
                 android:layout_marginBottom="8dp"
+                android:background="@drawable/bg_tab_container"
                 android:gravity="center_vertical"
                 android:orientation="horizontal"
+                android:paddingHorizontal="6dp"
+                android:paddingVertical="4dp"
                 android:visibility="gone">
 
                 <TextView
@@ -479,16 +482,18 @@
         </LinearLayout>
     </androidx.core.widget.NestedScrollView>
 
-    <com.google.android.material.floatingactionbutton.ExtendedFloatingActionButton
+    <!-- 圆形记账按钮：只留一个加号，不显示文字。
+         用普通 FloatingActionButton（天然正圆），位置 / 外边距与原 ExtendedFAB 一致。 -->
+    <com.google.android.material.floatingactionbutton.FloatingActionButton
         android:id="@+id/fab_add"
         style="@style/Widget.PersonalLedger.Fab"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_gravity="bottom|end"
-        android:layout_margin="16dp"
+        android:layout_marginHorizontal="16dp"
+        android:layout_marginBottom="@dimen/bottom_nav_floating_gap"
         android:contentDescription="@string/add_entry_description"
-        android:text="@string/add_entry"
         app:elevation="0dp"
-        app:icon="@android:drawable/ic_input_add" />
+        app:srcCompat="@android:drawable/ic_input_add" />
 
 </androidx.coordinatorlayout.widget.CoordinatorLayout>

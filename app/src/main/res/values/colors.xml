@@ -51,4 +51,77 @@
     <color name="warning_container">#F7E9D5</color>
 
     <color name="progress_background">#E2ECF3</color>
+
+    <!-- ================= 液态玻璃令牌 =================
+         全应用统一使用玻璃材质，控件按「背后是什么」分成三种承载方式：
+         1. chrome 玻璃（标题栏 / 底栏 / 输入坞）：压在滚动内容之上，
+            用 glass_chrome_fill 这一档较实的半透明底，保证文字在任意背景上都清晰；
+         2. 内容面玻璃（卡片 / 气泡 / 胶囊 / 分段容器）：背后只有环境光渐变，
+            用 glass_surface_fill 这一档更薄的底，让环境光透出来；
+         3. 独立窗口玻璃（对话框 / 弹出菜单 / 底部面板）：背后往往是深色遮罩，
+            用 glass_window_fill 这一档最实的底，避免正文发灰。
+
+         透明度是**恒定**的：不做窗口截屏模糊，因此静止与滑动时观感完全一致。
+         文字与图标永远绘制在玻璃之上，不参与透明。 -->
+
+    <!-- 降级实体面：玻璃被关掉时的高不透明度底，保证正文可读。 -->
+    <color name="glass_flat">#F7FBFF</color>
+    <color name="glass_flat_stroke">#D9E7F2</color>
+
+    <!-- chrome 玻璃（标题栏 / 底栏 / 输入坞）：恒定使用这一档。
+         约 70% 不透明，既能透出后方内容的轮廓，又保证图标与文字可读。 -->
+    <color name="glass_chrome_fill">#B3F7FBFF</color>
+
+    <!-- 独立窗口玻璃（对话框 / 弹出菜单 / 输入框）：最实的一档，
+         因为对话框背后往往是深色遮罩，太透会让正文发灰。 -->
+    <color name="glass_window_fill">#E8FBFDFF</color>
+
+    <!-- 内容面玻璃（卡片 / 气泡 / 胶囊）：最薄的一档。 -->
+    <color name="glass_surface_fill">#D9FFFFFF</color>
+
+    <!-- 右上角圆形菜单按钮：液态玻璃（参考 ChatGPT / Gemini / Grok）。
+         浅色模式下也保持深色玻璃圆，与深色模式统一 —— 这是刻意的产品决定：
+         深色玻璃圆在两种主题下都是一致的识别元素。 -->
+    <!-- 玻璃底：半透明深灰，干净通透，后方内容微微透出 -->
+    <color name="glass_circle_fill">#99181A1C</color>
+    <!-- 高光弧 / 细描边：柔和的白色，只做点缀，不过度 -->
+    <color name="glass_circle_rim">#33FFFFFF</color>
+    <color name="glass_circle_glow">#3DFFFFFF</color>
+    <color name="glass_circle_stroke">#3DFFFFFF</color>
+    <!-- 三个点：白色 -->
+    <color name="glass_dot_color">#FFFFFFFF</color>
+
+    <!-- 首页金额卡的填充色：比普通内容面多一档天蓝，
+         在没有渐变背景的前提下保住这块「余额」的视觉重心。 -->
+    <color name="glass_hero_fill">#E6EAF6FE</color>
+
+    <!-- 账本列表行：**实体卡片，不做玻璃**。
+
+         这一行是左滑删除的容器：删除按钮常驻在卡片背后（action_container），
+         平时被卡片盖住。卡片一旦半透明，按钮就会从金额后面透出来（2026-12 实测）。
+         因此列表行必须保持不透明，只借用玻璃的圆角与细边维持同一套语言。 -->
+    <color name="card_surface">#FFFFFF</color>
+    <color name="card_stroke">#D9E7F2</color>
+
+    <!-- 玻璃的色层 / 按压色层 / 悬停色层 / 边框 / 顶部高光。
+         色层的实际浓度还会再乘上 LiquidGlass.Intensity 的档位系数。 -->
+    <color name="glass_tint">#33FFFFFF</color>
+    <color name="glass_tint_pressed">#4DFFFFFF</color>
+    <color name="glass_tint_hover">#40FFFFFF</color>
+    <color name="glass_border">#80FFFFFF</color>
+    <color name="glass_highlight">#CCFFFFFF</color>
+
+    <!-- 环境光：页面背景上的柔和光斑，为玻璃提供可折射的底色。
+         玻璃要「看得出来」，背后就必须有明暗变化，否则只会像一层灰。 -->
+    <color name="ambient_glow_blue">#452E9BE0</color>
+    <color name="ambient_glow_teal">#2E3FA8A0</color>
+    <color name="ambient_glow_gold">#24D9A15C</color>
+    <color name="ambient_glow_white">#4DFFFFFF</color>
+    <color name="sheet_handle">#4D64747F</color>
+
+    <!-- 底部导航：选中项浅色胶囊 + 蓝色图标 / 文字，未选中为深灰。
+         胶囊本身是实体面，不参与模糊 —— 否则图标与文字会跟着背景一起糊。 -->
+    <color name="bottom_nav_inactive">#3F4A54</color>
+    <color name="nav_selected_pill">#E7F1F9</color>
+    <color name="nav_selected_pill_stroke">#FFFFFFFF</color>
 </resources>

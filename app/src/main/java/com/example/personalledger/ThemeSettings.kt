@@ -21,6 +21,7 @@ object ThemeSettings {
     private const val PREFS = "theme_prefs"
     private const val KEY = "theme_mode"
     private const val KEY_DYNAMIC_COLOR = "dynamic_color"
+    private const val KEY_REDUCED_TRANSPARENCY = "reduced_transparency"
 
     /** 把任意外部传入的值收敛成三种合法取值之一，避免脏数据让界面落到未知态。 */
     fun normalize(mode: String?): String = when (mode) {
@@ -81,4 +82,23 @@ object ThemeSettings {
 
     /** 动态取色依赖 Android 12（API 31）引入的系统调色板。 */
     fun isDynamicColorAvailable(): Boolean = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
+
+    // ---------- 降低透明度 ----------
+
+    /**
+     * 是否强制把玻璃材质降级为不透明实体面。
+     *
+     * 这是可访问性开关：当用户觉得半透明背景影响阅读时，
+     * 一个开关即可让全应用的玻璃（标题栏、卡片、输入坞、底栏）回到实体面。
+     * 低电量模式与关闭动画由 [LiquidGlass.shouldFlatten] 自动处理，不写入这里。
+     */
+    fun isReducedTransparencyEnabled(context: Context): Boolean =
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+            .getBoolean(KEY_REDUCED_TRANSPARENCY, false)
+
+    fun saveReducedTransparencyEnabled(context: Context, enabled: Boolean) {
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
+            .putBoolean(KEY_REDUCED_TRANSPARENCY, enabled)
+            .apply()
+    }
 }

@@ -51,17 +51,13 @@
         <!-- 待确认的账目卡片：只有当这条消息带草稿时才显示 -->
         <com.google.android.material.card.MaterialCardView
             android:id="@+id/card_draft"
-            style="@style/Widget.Material3.CardView.Elevated"
+            style="@style/Widget.PersonalLedger.QuietCard"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            app:cardBackgroundColor="?attr/colorSurfaceContainer"
-            app:cardCornerRadius="18dp"
-            app:cardElevation="0dp"
-            app:strokeColor="?attr/colorOutlineVariant"
-            app:strokeWidth="1dp">
+            android:layout_marginTop="8dp">
 
             <LinearLayout
+                android:id="@+id/card_draft_content"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="vertical"

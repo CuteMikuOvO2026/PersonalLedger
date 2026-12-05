@@ -176,21 +176,16 @@
     <string name="csv_file_name">轻账记录_%1$s.csv</string>
     <string name="pdf_file_name">轻账报表_%1$s.pdf</string>
 
-    <!-- 自动记账 -->
-    <string name="auto_bookkeeping">自动记账</string>
+    <!-- 标题栏「三个点」溢出按钮的无障碍描述 -->
+    <string name="action_more">更多</string>
+
+    <!-- 外观设置 -->
     <string name="theme_mode">外观</string>
     <string name="dynamic_color">跟随壁纸配色</string>
     <string name="dynamic_color_hint">开启后界面配色跟随系统壁纸（需 Android 12 及以上）</string>
     <string name="dynamic_color_unavailable">跟随壁纸配色（需 Android 12 及以上，当前系统不支持）</string>
-    <string name="auto_bookkeeping_desc">开启后，App 会监听微信、支付宝的支付成功通知，自动解析金额、收支方向与分类，并写入账本。</string>
-    <string name="auto_bookkeeping_permission">通知使用权</string>
-    <string name="auto_bookkeeping_permission_granted">已开启</string>
-    <string name="auto_bookkeeping_permission_denied">未开启，需前往系统设置授权</string>
-    <string name="auto_bookkeeping_grant">去开启通知使用权</string>
-    <string name="auto_bookkeeping_need_permission">请先开启「通知使用权」权限</string>
-    <string name="auto_bookkeeping_switch">自动记录微信 / 支付宝账单</string>
-    <string name="auto_bookkeeping_enabled_toast">自动记账已开启</string>
-    <string name="auto_bookkeeping_disabled_toast">自动记账已关闭</string>
+    <string name="reduce_transparency">降低透明度</string>
+    <string name="reduce_transparency_hint">开启后全应用的玻璃材质自动变为不透明实体面，优先保证文字可读性；低电量模式与关闭动画时也会自动生效。</string>
 
     <!-- AI 助手 -->
     <string name="nav_assistant">助手</string>

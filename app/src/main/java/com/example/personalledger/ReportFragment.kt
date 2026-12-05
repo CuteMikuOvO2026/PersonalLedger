@@ -140,6 +140,7 @@ class ReportFragment : Fragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
+        applyGlass()
         initCharts()
         setupPieRangeTabs()
 
@@ -154,6 +155,31 @@ class ReportFragment : Fragment() {
         }
 
         setupMenuProvider()
+    }
+
+    /**
+     * 报表页的玻璃材质，全部是内容面玻璃。
+     *
+     * 图表卡与分段筛选背后只有页面环境光，用较薄的半透明底透出即可；
+     * 透明度恒定，滚动时不必重绘，也不会出现明暗跳变。
+     * 分段容器与首页翻页条共用同一套 Thin 档，保证两个页面的「胶囊控件」观感一致。
+     */
+    private fun applyGlass() {
+        LiquidGlass.attachSurface(
+            view = binding.layoutPieCard,
+            cornerRadiusDp = 22f,
+            intensity = LiquidGlass.Intensity.Regular
+        )
+        LiquidGlass.attachSurface(
+            view = binding.layoutBarCard,
+            cornerRadiusDp = 22f,
+            intensity = LiquidGlass.Intensity.Regular
+        )
+        LiquidGlass.attachSurface(
+            view = binding.tabPieRange,
+            cornerRadiusDp = 21f,
+            intensity = LiquidGlass.Intensity.Thin
+        )
     }
 
     /** 构建饼图的时间范围筛选 Tab，并把它与 ViewModel 的双向状态绑定。 */

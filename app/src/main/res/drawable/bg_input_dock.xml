@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?><!--
+  助手页输入坞：玻璃材质。
+
+  输入坞是「压住整屏内容」的浮层，背后随时会有聊天气泡滚过，因此用 LiquidGlass 的
+  Bold 档：最厚的磨砂 + 折射，保证输入框与按钮在任意背景下都清晰。
+  圆角保持 28dp 的悬浮感；这里只留一层极淡的白膜，磨砂与高光由运行时绘制。
+-->
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shape="rectangle">
+    <corners android:radius="28dp" />
+    <solid android:color="#14FFFFFF" />
+</shape>

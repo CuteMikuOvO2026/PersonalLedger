@@ -1,10 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?><!--
-  助手气泡：低调的浅底容器色，与卡片底色区分但保持同一套清新基调。
-  左下角收一个小圆角，与用户气泡镜像。
+  助手气泡：薄玻璃。
+
+  助手气泡紧贴正文，用 Thin 档的浅色薄膜，让它在磨砂卡片之间显得更「薄」一层，
+  同时仍能透出背后的页面环境光。左下角收一个小圆角，与用户气泡镜像。
 -->
 <shape xmlns:android="http://schemas.android.com/apk/res/android"
     android:shape="rectangle">
-    <solid android:color="?attr/colorSurfaceContainerHigh" />
+    <solid android:color="#26FFFFFF" />
+    <stroke
+        android:width="1dp"
+        android:color="@color/glass_border" />
     <corners
         android:bottomLeftRadius="4dp"
         android:bottomRightRadius="16dp"

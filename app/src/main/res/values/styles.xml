@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
     <style name="TextAppearance.PersonalLedger.TitleLarge" parent="TextAppearance.Material3.TitleLarge">
         <item name="android:fontFamily">@font/app_ui_font</item>
         <item name="fontFamily">@font/app_ui_font</item>
@@ -22,23 +22,66 @@
         <item name="fontFamily">@font/app_ui_font</item>
     </style>
 
-    <style name="Widget.PersonalLedger.BottomNavigation" parent="Widget.Material3.BottomNavigationView">
-        <item name="android:background">?attr/colorSurfaceContainer</item>
-        <item name="itemActiveIndicatorStyle">@style/Widget.PersonalLedger.BottomNavigation.ActiveIndicator</item>
-        <item name="itemIconTint">@color/bottom_nav_item_tint</item>
-        <item name="itemTextColor">@color/bottom_nav_item_tint</item>
+    <!-- 标题栏：透明背景，不做玻璃。
+         全应用唯一保留玻璃的是右上角圆形菜单按钮（见下方的 OverflowButton）
+         与底部导航；标题栏长条保持干净，让页面环境光透出来。 -->
+    <style name="Widget.PersonalLedger.Toolbar" parent="Widget.Material3.Toolbar">
+        <item name="android:background">@android:color/transparent</item>
+        <item name="android:elevation">0dp</item>
+        <item name="titleTextAppearance">@style/TextAppearance.PersonalLedger.TitleMedium</item>
+        <item name="subtitleTextAppearance">@style/TextAppearance.PersonalLedger.BodyMedium</item>
+        <item name="titleTextColor">?attr/colorOnSurface</item>
+        <item name="subtitleTextColor">?attr/colorOnSurfaceVariant</item>
     </style>
 
-    <style name="Widget.PersonalLedger.BottomNavigation.ActiveIndicator" parent="Widget.Material3.BottomNavigationView.ActiveIndicator">
-        <item name="android:color">@color/surface_chip</item>
-        <item name="shapeAppearance">@style/ShapeAppearance.PersonalLedger.Full</item>
+    <!-- 底部导航项：图标在上、文字在下，选中态的浅色**圆形**由 item 背景绘制。
+
+         圆形不铺满 Tab：Tab 宽度由三个中文标签等分，彼此不等宽，
+         铺满就会得到三条长短不一的胶囊。真正的正圆由
+         bg_bottom_nav_selected 的 oval + 定尺寸内缩绘制，居中落在 Tab 中央。
+
+         导航项本身保持实体面（不参与模糊），玻璃只画在外层 bottom_nav_view 上 ——
+         否则图标与文字会跟着背后的内容一起糊掉。 -->
+    <style name="Widget.PersonalLedger.BottomNavItem" parent="">
+        <item name="android:orientation">vertical</item>
+        <item name="android:gravity">center</item>
+        <item name="android:clickable">true</item>
+        <item name="android:focusable">true</item>
+        <item name="android:background">@drawable/bg_bottom_nav_item</item>
+        <item name="android:foreground">@drawable/bg_bottom_nav_ripple</item>
     </style>
 
-    <style name="Widget.PersonalLedger.Fab" parent="Widget.Material3.ExtendedFloatingActionButton.Icon.Primary">
-        <item name="android:textColor">@color/white</item>
+    <!-- 导航标签：11sp 单行。
+
+         选中态是圆形指示器，标签在圆内会跨过圆的下半部，而圆在该高度的
+         可用弦宽小于文字宽度 —— 直接裁切会把标签切掉两端（「记账」变「记」）。
+         因此这里刻意**不做 ellipsize**：让文字溢出圆形边界显示，完整可读。
+         溢出部分只压到圆形之外的透明区域，视觉上仍是「图标在圆内、标签在圆下」。 -->
+    <style name="Widget.PersonalLedger.BottomNavLabel" parent="">
+        <item name="android:duplicateParentState">true</item>
+        <item name="android:includeFontPadding">false</item>
+        <item name="android:layout_marginTop">3dp</item>
+        <item name="android:maxLines">1</item>
+        <item name="android:ellipsize">none</item>
+        <item name="android:textColor">@color/bottom_nav_item_tint</item>
+        <item name="android:textSize">11sp</item>
+        <item name="android:importantForAccessibility">no</item>
+    </style>
+
+    <!-- 圆形记账 FAB：正圆（不是 Material3 默认的圆角方形 squircle）。
+         Material3 FAB 默认 cornerSize 约 30%，视觉上是圆角方块；
+         这里显式用 cornerSize=50% 的形状，任何尺寸下都是真正的正圆。 -->
+    <style name="Widget.PersonalLedger.Fab" parent="Widget.Material3.FloatingActionButton.Primary">
         <item name="backgroundTint">?attr/colorPrimary</item>
-        <item name="iconTint">@color/white</item>
-        <item name="shapeAppearance">@style/ShapeAppearance.PersonalLedger.Large</item>
+        <item name="tint">@color/white</item>
+        <item name="shapeAppearance">@style/ShapeAppearance.PersonalLedger.FabCircle</item>
+        <item name="shapeAppearanceOverlay">@style/ShapeAppearance.PersonalLedger.FabCircle</item>
+    </style>
+
+    <!-- FAB 专用正圆形状：cornerSize=50% 在任何尺寸下都是正圆。 -->
+    <style name="ShapeAppearance.PersonalLedger.FabCircle" parent="">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">50%</item>
     </style>
 
     <!-- 分段控件式 TabLayout 基础样式：圆角容器 + 圆角指示器（pill），不含高度。
@@ -111,11 +154,86 @@
     </style>
 
     <style name="Widget.PersonalLedger.OutlinedInput" parent="Widget.Material3.TextInputLayout.OutlinedBox">
-        <item name="boxBackgroundColor">?attr/colorSurfaceContainerLow</item>
-        <item name="boxStrokeColor">?attr/colorOutline</item>
+        <!-- 输入框保持一层薄实体底：它是阅读 / 输入密集区域，
+             完全透明会让光标与占位提示在滚动内容上失去对比度。 -->
+        <item name="boxBackgroundColor">@color/glass_window_fill</item>
+        <item name="boxStrokeColor">@color/glass_border</item>
+        <item name="boxStrokeWidth">1dp</item>
+        <item name="boxStrokeWidthFocused">1.5dp</item>
         <item name="hintTextColor">?attr/colorOnSurfaceVariant</item>
         <item name="android:textColorHint">?attr/colorOnSurfaceVariant</item>
     </style>
+
+    <!-- 安静卡片：玻璃材质。
+
+         cardBackgroundColor 设为透明 —— 真正的磨砂、折射与高光由 LiquidGlass 在运行时
+         绘制到卡片背后的图层上；若这里再填一层不透明底色，玻璃就什么也透不出来了。
+         圆角与描边保留在卡片自身：MaterialCardView 用它做裁剪与 outline，
+         运行时玻璃层需要同一套圆角才能对齐。 -->
+    <style name="Widget.PersonalLedger.QuietCard" parent="Widget.Material3.CardView.Elevated">
+        <item name="cardBackgroundColor">@android:color/transparent</item>
+        <item name="cardCornerRadius">22dp</item>
+        <item name="cardElevation">0dp</item>
+        <item name="strokeWidth">0dp</item>
+    </style>
+
+    <style name="Widget.PersonalLedger.QuietCard.Hero" parent="Widget.PersonalLedger.QuietCard">
+        <item name="cardCornerRadius">28dp</item>
+        <item name="cardElevation">0dp</item>
+    </style>
+
+    <!--
+        弹出菜单的行按压态必须走 android:dropDownSelector：
+        AppCompat 的 ListPopupWindow 会把该值通过 setSelector() 交给内部 ListView，
+        并覆盖 ListView 自身的 listSelector。默认值是整行方形的
+        ?attr/listChoiceBackgroundIndicator，按下第一项时会盖住菜单的 20dp 圆角。
+        这里换成内缩 2dp、18dp 圆角的 ripple，高亮始终落在菜单轮廓内。
+    -->
+    <style name="Widget.PersonalLedger.PopupMenu" parent="Widget.Material3.PopupMenu">
+        <item name="android:popupBackground">@drawable/bg_popup_menu</item>
+        <item name="android:popupElevation">10dp</item>
+        <item name="android:dropDownSelector">@drawable/bg_popup_menu_item</item>
+    </style>
+
+    <style name="Widget.PersonalLedger.PopupMenu.Overflow" parent="Widget.Material3.PopupMenu.Overflow">
+        <item name="android:popupBackground">@drawable/bg_popup_menu</item>
+        <item name="android:popupElevation">10dp</item>
+        <item name="android:dropDownSelector">@drawable/bg_popup_menu_item</item>
+    </style>
+
+    <!-- 没有设置 dropDownSelector 的列表弹出层（如 AutoCompleteTextView）的兜底 selector。 -->
+    <style name="Widget.PersonalLedger.DropDownList" parent="Widget.AppCompat.ListView.DropDown">
+        <item name="android:listSelector">@drawable/bg_popup_menu_item</item>
+    </style>
+
+    <!-- 模态底部面板：窗口与 design_bottom_sheet 透明，面板根容器自己绘制玻璃底
+         （bg_dialog_panel），从而保留 10dp 外边距与圆角。 -->
+    <style name="Widget.PersonalLedger.BottomSheet" parent="Widget.Material3.BottomSheet.Modal">
+        <item name="backgroundTint">@android:color/transparent</item>
+        <item name="android:elevation">0dp</item>
+    </style>
+
+    <!-- 底部面板是独立窗口：用系统窗口级模糊（Android 12+）实现真正的玻璃，
+         低版本自动忽略该属性，退化为 bg_dialog_panel 的半透明面板。
+
+         注意属性名是 windowBackgroundBlurRadius（模糊「窗口背景」），
+         不是 backgroundBlurRadius —— 后者不是公开的样式属性，写错会直接资源链接失败。 -->
+    <style name="ThemeOverlay.PersonalLedger.BottomSheetDialog" parent="ThemeOverlay.Material3.BottomSheetDialog">
+        <item name="android:windowBackground">@android:color/transparent</item>
+        <item name="android:backgroundDimAmount">0.34</item>
+        <item name="android:windowBackgroundBlurRadius" tools:targetApi="31">24dp</item>
+        <item name="bottomSheetStyle">@style/Widget.PersonalLedger.BottomSheet</item>
+    </style>
+
+    <!-- 对话框：玻璃面板 + 窗口级模糊，正文永远绘制在玻璃之上。
+         窗口本身保留一圈透明间距（bg_dialog_window），让外阴影有呼吸空间。 -->
+    <style name="Base.ThemeOverlay.PersonalLedger.Dialog.Alert" parent="ThemeOverlay.Material3.MaterialAlertDialog">
+        <item name="android:windowBackground">@drawable/bg_dialog_window</item>
+        <item name="android:backgroundDimAmount">0.34</item>
+        <item name="android:windowBackgroundBlurRadius" tools:targetApi="31">28dp</item>
+    </style>
+
+    <style name="ThemeOverlay.PersonalLedger.Dialog.Alert" parent="Base.ThemeOverlay.PersonalLedger.Dialog.Alert" />
 
     <style name="ShapeAppearance.PersonalLedger.Large" parent="ShapeAppearance.Material3.LargeComponent">
         <item name="cornerFamily">rounded</item>

@@ -52,8 +52,6 @@ class LedgerRepository(context: Context) : AiLedgerGateway {
 
     val customCategories: Flow<List<CategoryItem>> = dataStoreManager.customCategoriesFlow
 
-    val autoBookkeepingEnabled: Flow<Boolean> = dataStoreManager.autoBookkeepingFlow
-
     /**
      * AI 助手的全部对话消息，按时间顺序。
      *
@@ -165,12 +163,6 @@ class LedgerRepository(context: Context) : AiLedgerGateway {
         current.removeAll { it.name == category.name && it.type == category.type }
         dataStoreManager.saveCustomCategories(current)
     }
-
-    suspend fun setAutoBookkeepingEnabled(enabled: Boolean) = dataStoreManager.setAutoBookkeepingEnabled(enabled)
-
-    /** 判断在 [sinceMillis] 之后是否已存在同金额、同收支方向的记录，用于自动记账去重。 */
-    suspend fun existsRecentEntry(amountCents: Long, isExpense: Boolean, sinceMillis: Long): Boolean =
-        dao.countRecent(amountCents, isExpense, sinceMillis) > 0
 
     /**
      * 首页记录列表：只读取当前页（[limit] 条，从 [offset] 开始）。

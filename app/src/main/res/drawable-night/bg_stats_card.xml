@@ -1,8 +1,14 @@
-<?xml version="1.0" encoding="utf-8"?>
-<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
-    <corners android:radius="26dp" />
+<?xml version="1.0" encoding="utf-8"?><!--
+  Hero 金额卡的内层描边层（深色）。
+
+  深色下不能用浅色的冷蓝叠层：玻璃本身已经偏暗，再压一层蓝会让金额发灰。
+  这里改用极低透明度的白 + 主色，只求在磨砂面上留一点色温倾向。
+-->
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shape="rectangle">
+    <corners android:radius="28dp" />
     <gradient
         android:angle="315"
-        android:endColor="#0F2230"
-        android:startColor="#1E3D5A" />
+        android:endColor="#1FFFFFFF"
+        android:startColor="#1F2E9BE0" />
 </shape>

@@ -1,7 +1,13 @@
-<?xml version="1.0" encoding="utf-8"?>
-<!-- 分段控件式 TabLayout 的容器底：圆角矩形，颜色随主题（浅色/深色自动切换）。 -->
+<?xml version="1.0" encoding="utf-8"?><!--
+  分段控件式 TabLayout 的容器底。
+
+  容器本身是玻璃（LiquidGlass 运行时绘制），这里只留一层极淡的白色薄膜：
+  玻璃磨砂层已经提供了「凹陷容器」的明度，再加不透明底色会把后面的
+  选中 pill 与页面背景彻底隔断，看起来就不像玻璃了。
+  圆角保持 21dp —— pill 高度依赖容器的完整高度，见 styles.xml 里的说明。
+-->
 <shape xmlns:android="http://schemas.android.com/apk/res/android"
     android:shape="rectangle">
     <corners android:radius="21dp" />
-    <solid android:color="?attr/colorSurfaceContainerLow" />
+    <solid android:color="#12FFFFFF" />
 </shape>

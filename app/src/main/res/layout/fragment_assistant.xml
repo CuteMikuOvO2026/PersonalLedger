@@ -4,7 +4,8 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="?android:attr/colorBackground">
+    android:background="@android:color/transparent"
+    android:paddingBottom="@dimen/bottom_nav_clearance">
 
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/recycler_chat"
@@ -61,17 +62,26 @@
             android:textSize="13sp" />
     </LinearLayout>
 
+    <!-- 输入坞是 chrome 玻璃：它压住整屏聊天内容，背后随时有气泡滚过，
+         因此用 Bold 档的较实半透明底，保证输入框在任意背景下可读。
+         这里的 bg_input_dock 只留一层极淡白膜，色层 / 高光 / 边框全部由运行时绘制。
+         透明度恒定，不随滚动变化。 -->
     <LinearLayout
         android:id="@+id/layout_input"
-        android:layout_width="match_parent"
+        android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:background="?attr/colorSurfaceContainer"
+        android:layout_marginHorizontal="12dp"
+        android:layout_marginBottom="8dp"
+        android:background="@drawable/bg_input_dock"
+        android:elevation="6dp"
         android:gravity="bottom"
         android:orientation="vertical"
-        android:paddingHorizontal="12dp"
-        android:paddingTop="8dp"
+        android:paddingHorizontal="10dp"
+        android:paddingTop="10dp"
         android:paddingBottom="8dp"
-        app:layout_constraintBottom_toBottomOf="parent">
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent">
 
         <ProgressBar
             android:id="@+id/progress_sending"

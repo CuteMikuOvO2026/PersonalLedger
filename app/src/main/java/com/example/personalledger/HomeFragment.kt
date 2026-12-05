@@ -16,7 +16,6 @@ import android.view.MenuItem
 import android.view.View
 import android.view.ViewGroup
 import android.widget.ArrayAdapter
-import android.widget.Button
 import android.widget.EditText
 import android.widget.LinearLayout
 import android.widget.RadioButton
@@ -28,7 +27,6 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AlertDialog
 import com.google.android.material.snackbar.Snackbar
 import com.google.android.material.switchmaterial.SwitchMaterial
-import androidx.appcompat.widget.SearchView
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
 import androidx.core.view.MenuProvider
@@ -94,6 +92,7 @@ class HomeFragment : Fragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
+        applyGlass()
         setupRecyclerView()
         setupFilterClick()
         setupPagerClick()
@@ -101,6 +100,34 @@ class HomeFragment : Fragment() {
         setupFab()
         setupBudgetClick()
         setupMenuProvider()
+    }
+
+    /**
+     * 首页的玻璃材质，全部是「内容面玻璃」。
+     *
+     * 它们背后只有页面的环境光渐变，用一档较薄的半透明底就能透出这层光，
+     * 不需要窗口截屏模糊；透明度恒定，静止与滑动观感一致。
+     *
+     * 筛选胶囊不在这里处理：它们的背景是 ripple drawable，换成运行时玻璃会吞掉按压反馈，
+     * 观感反而变差，因此保留 bg_chip_action 自带的玻璃薄膜 + 细边。
+     */
+    private fun applyGlass() {
+        LiquidGlass.attachSurface(
+            view = binding.layoutHero,
+            cornerRadiusDp = 28f,
+            intensity = LiquidGlass.Intensity.Regular,
+            fillColorRes = R.color.glass_hero_fill
+        )
+        LiquidGlass.attachSurface(
+            view = binding.layoutInsight,
+            cornerRadiusDp = 22f,
+            intensity = LiquidGlass.Intensity.Regular
+        )
+        LiquidGlass.attachSurface(
+            view = binding.layoutPager,
+            cornerRadiusDp = 21f,
+            intensity = LiquidGlass.Intensity.Thin
+        )
     }
 
     override fun onResume() {
@@ -639,26 +666,12 @@ class HomeFragment : Fragment() {
         val menuProvider = object : MenuProvider {
             override fun onCreateMenu(menu: Menu, menuInflater: MenuInflater) {
                 menuInflater.inflate(R.menu.home_menu, menu)
-                val searchItem = menu.findItem(R.id.action_search)
-                val searchView = searchItem.actionView as SearchView
-                searchView.queryHint = getString(R.string.search_hint)
-                searchView.setOnQueryTextListener(object : SearchView.OnQueryTextListener {
-                    override fun onQueryTextSubmit(query: String?): Boolean {
-                        viewModel.setSearchQuery(query.orEmpty())
-                        return true
-                    }
-
-                    override fun onQueryTextChange(newText: String?): Boolean {
-                        viewModel.setSearchQuery(newText.orEmpty())
-                        return true
-                    }
-                })
             }
 
             override fun onMenuItemSelected(menuItem: MenuItem): Boolean =
                 when (menuItem.itemId) {
-                    R.id.action_auto_bookkeeping -> {
-                        showAutoBookkeepingDialog()
+                    R.id.action_search -> {
+                        showSearchDialog()
                         true
                     }
 
@@ -679,79 +692,44 @@ class HomeFragment : Fragment() {
         requireActivity().addMenuProvider(menuProvider, viewLifecycleOwner, Lifecycle.State.RESUMED)
     }
 
-    private fun showAutoBookkeepingDialog() {
-        val accessGranted = isNotificationAccessGranted()
+    /**
+     * 搜索。
+     *
+     * 搜索入口已从标题栏图标移进溢出菜单，因此不再用 SearchView 的 actionView
+     * 去覆盖标题栏（那样会与「三个点」的菜单同时打开，交互别扭）。
+     * 改为一个轻量输入弹窗：输入即过滤，确定后关闭。
+     * 关键词写回 ViewModel 后与原有逻辑完全一致，清空即恢复全部记录。
+     */
+    private fun showSearchDialog() {
+        val density = resources.displayMetrics.density
+        val edit = EditText(requireContext()).apply {
+            hint = getString(R.string.search_hint)
+            setSingleLine()
+            inputType = InputType.TYPE_CLASS_TEXT
+            setText(viewModel.currentSearchQuery())
+            setSelection(text.length)
+        }
 
-        val content = LinearLayout(requireContext()).apply {
+        val container = LinearLayout(requireContext()).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(48, 20, 48, 8)
+            setPadding((24 * density).toInt(), 8, (24 * density).toInt(), 0)
+            addView(edit)
         }
-
-        content.addView(TextView(requireContext()).apply {
-            text = getString(R.string.auto_bookkeeping_desc)
-            setTextColor(ThemeColors.of(requireContext(), com.google.android.material.R.attr.colorOnSurfaceVariant, R.color.text_secondary))
-            textSize = 14f
-        })
-
-        content.addView(TextView(requireContext()).apply {
-            text = getString(R.string.auto_bookkeeping_permission) + "：" +
-                getString(
-                    if (accessGranted) R.string.auto_bookkeeping_permission_granted
-                    else R.string.auto_bookkeeping_permission_denied
-                )
-            setTextColor(
-                ContextCompat.getColor(
-                    requireContext(),
-                    if (accessGranted) R.color.income else R.color.expense
-                )
-            )
-            textSize = 14f
-            setPadding(0, 24, 0, 0)
-        })
-
-        if (!accessGranted) {
-            content.addView(Button(requireContext()).apply {
-                text = getString(R.string.auto_bookkeeping_grant)
-                setOnClickListener {
-                    startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS))
-                }
-            })
-        }
-
-        val switch = SwitchMaterial(requireContext()).apply {
-            text = getString(R.string.auto_bookkeeping_switch)
-            isChecked = viewModel.autoBookkeepingEnabled.value ?: false
-        }
-        var suppressing = false
-        switch.setOnCheckedChangeListener { _, checked ->
-            if (suppressing) return@setOnCheckedChangeListener
-            if (!accessGranted) {
-                suppressing = true
-                switch.isChecked = false
-                suppressing = false
-                Toast.makeText(requireContext(), R.string.auto_bookkeeping_need_permission, Toast.LENGTH_SHORT).show()
-                startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS))
-            } else {
-                viewModel.setAutoBookkeepingEnabled(checked)
-                Toast.makeText(
-                    requireContext(),
-                    if (checked) R.string.auto_bookkeeping_enabled_toast
-                    else R.string.auto_bookkeeping_disabled_toast,
-                    Toast.LENGTH_SHORT
-                ).show()
-            }
-        }
-        content.addView(switch)
 
         AlertDialog.Builder(requireContext())
-            .setTitle(R.string.auto_bookkeeping)
-            .setView(content)
-            .setNegativeButton(R.string.close, null)
+            .setTitle(R.string.search)
+            .setView(container)
+            .setPositiveButton(R.string.confirm) { _, _ ->
+                viewModel.setSearchQuery(edit.text?.toString().orEmpty())
+            }
+            .setNeutralButton(R.string.amount_filter_clear) { _, _ ->
+                viewModel.setSearchQuery("")
+            }
+            .setNegativeButton(android.R.string.cancel, null)
             .show()
     }
 
-    /**
-     * 「外观」设置：主题模式（单选）+ 动态取色开关。
+    /** 「外观」设置：主题模式（单选）+ 动态取色开关。
      *
      * 动态取色默认关闭——本应用有一套固定的天蓝配色与分类色板，视觉识别度是产品的一部分，
      * 所以做成显式可选项。切换后只需重建当前 Activity 即可生效（见 [App] 的 precondition）。
@@ -776,6 +754,11 @@ class HomeFragment : Fragment() {
             isEnabled = dynamicAvailable
         }
 
+        val reduceTransparencySwitch = SwitchMaterial(context).apply {
+            text = getString(R.string.reduce_transparency)
+            isChecked = ThemeSettings.isReducedTransparencyEnabled(context)
+        }
+
         val content = LinearLayout(context).apply {
             orientation = LinearLayout.VERTICAL
             setPadding((24 * density).toInt(), (8 * density).toInt(), (24 * density).toInt(), 0)
@@ -789,6 +772,15 @@ class HomeFragment : Fragment() {
                     setPadding(0, 0, 0, (4 * density).toInt())
                 }
             )
+            addView(reduceTransparencySwitch)
+            addView(
+                TextView(context).apply {
+                    text = getString(R.string.reduce_transparency_hint)
+                    setTextColor(ThemeColors.of(context, com.google.android.material.R.attr.colorOnSurfaceVariant, R.color.text_secondary))
+                    textSize = 12f
+                    setPadding(0, 0, 0, (4 * density).toInt())
+                }
+            )
         }
 
         AlertDialog.Builder(context)
@@ -796,14 +788,18 @@ class HomeFragment : Fragment() {
             .setView(content)
             .setPositiveButton(R.string.confirm) { _, _ ->
                 val dynamicBefore = ThemeSettings.isDynamicColorEnabled(context)
+                val reducedBefore = ThemeSettings.isReducedTransparencyEnabled(context)
                 ThemeSettings.saveDynamicColorEnabled(context, dynamicSwitch.isChecked)
+                ThemeSettings.saveReducedTransparencyEnabled(context, reduceTransparencySwitch.isChecked)
 
                 val newMode = ThemeSettings.fromIndex(selectedIndex[0])
                 when {
                     // setThemeMode 内部会调用 setDefaultNightMode，系统会自动重建 Activity
                     newMode != current -> viewModel.setThemeMode(newMode)
-                    // 仅动态取色变化时，手动重建以让主题叠加生效
-                    dynamicSwitch.isChecked != dynamicBefore -> requireActivity().recreate()
+                    // 仅视觉材质变化时，手动重建以让玻璃层重新读取设置
+                    dynamicSwitch.isChecked != dynamicBefore ||
+                        reduceTransparencySwitch.isChecked != reducedBefore ->
+                        requireActivity().recreate()
                 }
             }
             .setNegativeButton(android.R.string.cancel, null)
@@ -878,14 +874,6 @@ class HomeFragment : Fragment() {
                 }
             )
         }
-    }
-
-    private fun isNotificationAccessGranted(): Boolean {
-        val enabled = Settings.Secure.getString(
-            requireContext().contentResolver,
-            "enabled_notification_listeners"
-        ) ?: return false
-        return enabled.contains(requireContext().packageName)
     }
 
     override fun onDestroyView() {

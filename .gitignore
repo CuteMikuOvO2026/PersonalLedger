@@ -27,6 +27,7 @@
 /.re.txt
 /.ro.txt
 /.slidep
+/.acl-recovery
 
 # Build outputs
 /build
@@ -38,3 +39,16 @@
 
 # 个人求职文档（不属于本仓库）
 /简历项目描述-PersonalLedger.md
+
+# 已废弃但沙箱无法物理删除的空壳文件（不属于本仓库）
+# 这些是液态玻璃 / 截屏模糊实验留下的占位文件，内容已清空，
+# 不参与编译也不需要提交。若在非沙箱环境可直接删除。
+/_probe.txt
+/app/src/main/java/com/example/personalledger/_probe.txt
+/app/src/main/java/com/example/personalledger/GlassBlur.kt
+/app/src/main/java/com/example/personalledger/GlassScene.kt
+/app/src/main/java/com/example/personalledger/LiquidGlassCircleDrawable.kt
+/app/src/main/res/drawable/ic_menu_circle.xml
+/app/src/main/res/drawable/ic_overflow_dots.xml
+/app/src/main/res/drawable/ic_overflow_glass.xml
+/app/src/main/res/drawable/bg_toolbar_action_circle.xml

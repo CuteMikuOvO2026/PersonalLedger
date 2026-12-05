@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?><!--
+  弹出菜单的行按压态。
+
+  外层菜单是 20dp 圆角的玻璃面板，但 ListView 默认的 selector 是整行方形，
+  按下第一项时方形高亮会盖住菜单的圆角，看起来像「圆角菜单 + 方形底」。
+  这里把高亮缩进 2dp 并做成 18dp 圆角，使它完整落在菜单的圆角轮廓内；
+  中间的菜单项也只是同一块圆角高亮，不会再出现直角。
+-->
+<ripple xmlns:android="http://schemas.android.com/apk/res/android"
+    android:color="?attr/colorControlHighlight">
+    <item android:id="@android:id/mask">
+        <inset
+            android:insetBottom="2dp"
+            android:insetLeft="2dp"
+            android:insetRight="2dp"
+            android:insetTop="2dp">
+            <shape android:shape="rectangle">
+                <corners android:radius="18dp" />
+                <solid android:color="@color/white" />
+            </shape>
+        </inset>
+    </item>
+</ripple>

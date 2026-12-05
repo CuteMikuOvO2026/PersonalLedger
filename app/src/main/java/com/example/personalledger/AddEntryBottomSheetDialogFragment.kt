@@ -1,5 +1,7 @@
 package com.example.personalledger
 
+import android.graphics.Color
+import android.graphics.drawable.ColorDrawable
 import android.graphics.drawable.GradientDrawable
 import android.os.Bundle
 import android.view.LayoutInflater
@@ -7,6 +9,7 @@ import android.view.View
 import android.view.ViewGroup
 import android.view.WindowManager
 import android.widget.EditText
+import android.widget.FrameLayout
 import android.widget.HorizontalScrollView
 import android.widget.LinearLayout
 import android.widget.TextView
@@ -18,12 +21,14 @@ import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.updatePadding
 import androidx.recyclerview.widget.GridLayoutManager
 import com.example.personalledger.databinding.BottomSheetInputBinding
+import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
 import com.google.android.material.datepicker.MaterialDatePicker
 import com.google.android.material.tabs.TabLayout
 import com.google.android.material.timepicker.MaterialTimePicker
 import com.google.android.material.timepicker.TimeFormat
 import java.util.UUID
+import kotlin.math.roundToInt
 import kotlin.math.roundToLong
 
 class AddEntryBottomSheetDialogFragment : BottomSheetDialogFragment() {
@@ -59,6 +64,21 @@ class AddEntryBottomSheetDialogFragment : BottomSheetDialogFragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
+        // 面板是独立窗口的玻璃：背景 drawable 已给出半透明底与边框，
+        // 这里再挂一层运行时玻璃，补上顶部高光与折射环，与全应用的材质语言保持一致。
+        LiquidGlass.attachStatic(
+            view = binding.bottomSheetCard,
+            cornerRadiusDp = 28f,
+            intensity = LiquidGlass.Intensity.Bold,
+            windowSurface = true
+        )
+        // 收支切换的分段容器同样是玻璃：尺寸小、只求一层薄雾，用 Thin 档。
+        LiquidGlass.attachStatic(
+            view = binding.tabType,
+            cornerRadiusDp = 21f,
+            intensity = LiquidGlass.Intensity.Thin,
+            windowSurface = false
+        )
         editingItem = arguments?.let { bundle ->
             if (!bundle.containsKey(ARG_EDIT_TIME_MILLIS)) {
                 null
@@ -84,7 +104,26 @@ class AddEntryBottomSheetDialogFragment : BottomSheetDialogFragment() {
 
     override fun onStart() {
         super.onStart()
-        dialog?.window?.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE)
+        val sheetDialog = dialog as? BottomSheetDialog
+        dialog?.window?.apply {
+            // 窗口与 design_bottom_sheet 透明，才能看到面板自己的圆角与 10dp 外边距。
+            setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
+            setDimAmount(0.34f)
+            setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE)
+        }
+        sheetDialog
+            ?.findViewById<View>(com.google.android.material.R.id.design_bottom_sheet)
+            ?.setBackgroundColor(Color.TRANSPARENT)
+
+        // 左右留出 10dp 呼吸位，让面板是一块悬浮实体卡片，而不是贴边抽屉。
+        val margin = (10 * resources.displayMetrics.density).roundToInt()
+        binding.bottomSheetCard.layoutParams = FrameLayout.LayoutParams(
+            FrameLayout.LayoutParams.MATCH_PARENT,
+            FrameLayout.LayoutParams.WRAP_CONTENT
+        ).apply {
+            setMargins(margin, 0, margin, margin)
+        }
+
         binding.editAmount.requestFocus()
     }
 

@@ -38,7 +38,6 @@ class DataStoreManager(private val context: Context) {
         val BUDGET_KEY = doublePreferencesKey("ledger_budget_decimal")
         val LEGACY_BUDGET_KEY = intPreferencesKey("ledger_budget")
         val CUSTOM_CATEGORIES_KEY = stringPreferencesKey("custom_categories")
-        val AUTO_BOOKKEEPING_KEY = booleanPreferencesKey("auto_bookkeeping_enabled")
 
         // 旧的条目历史 key（仅迁移时读取）
         val LEGACY_HISTORY_LIST_KEY = stringPreferencesKey("ledger_history_list")
@@ -82,21 +81,6 @@ class DataStoreManager(private val context: Context) {
         val jsonString = gson.toJson(categories)
         context.dataStore.edit { preferences ->
             preferences[CUSTOM_CATEGORIES_KEY] = jsonString
-        }
-    }
-
-    // ---------- 自动记账开关 ----------
-
-    val autoBookkeepingFlow: Flow<Boolean> = context.dataStore.data.map { preferences ->
-        preferences[AUTO_BOOKKEEPING_KEY] ?: false
-    }
-
-    suspend fun isAutoBookkeepingEnabled(): Boolean =
-        context.dataStore.data.first()[AUTO_BOOKKEEPING_KEY] ?: false
-
-    suspend fun setAutoBookkeepingEnabled(enabled: Boolean) {
-        context.dataStore.edit { preferences ->
-            preferences[AUTO_BOOKKEEPING_KEY] = enabled
         }
     }
 

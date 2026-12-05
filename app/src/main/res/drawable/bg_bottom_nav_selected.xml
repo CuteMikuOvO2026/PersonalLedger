@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?><!--
+  选中项的圆形指示器。
+
+  用 oval 而不是圆角矩形：这是真正的正圆，半径不随 Tab 宽度变化 ——
+  三个 Tab 等分宽度各不相同（中文标签长度不一），用圆角矩形会得到三条
+  长短不一的胶囊。oval 永远是同一个圆。
+
+  尺寸：定宽定高，居中落在 Tab 中央，不依赖 Tab 的宽度或高度。
+  取值依据见 dimens.xml 的 bottom_nav_indicator_size。 -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item
+        android:width="@dimen/bottom_nav_indicator_size"
+        android:height="@dimen/bottom_nav_indicator_size"
+        android:gravity="center">
+        <shape android:shape="oval">
+            <solid android:color="@color/nav_selected_pill" />
+            <stroke
+                android:width="1dp"
+                android:color="@color/nav_selected_pill_stroke" />
+        </shape>
+    </item>
+</layer-list>
